@@ -18,6 +18,7 @@ from sklearn.metrics import roc_auc_score
 
 from .config import (CONFIDENCE_SIGNALS, DATASET_ORDER, LARGE_MODEL, PREDS,
                      RESULTS, SEED, SMALL_MODELS)
+from .datasets import labels_of
 from .routing import (aucac, at_retention, bootstrap_accuracy_ci, crossfit, ece,
                       error_structure, mcnemar, oracle_frontier, random_frontier,
                       sweep)
@@ -67,7 +68,7 @@ def analyse_all(verbose: bool = True) -> dict:
 
             summary.append({
                 "dataset": dataset,
-                "labels": int(m.gold_s.nunique()),
+                "labels": len(labels_of(dataset)),
                 "small": small_tag,
                 "n": len(m),
                 "small_acc": round(float(s_ok.mean()), 3),
