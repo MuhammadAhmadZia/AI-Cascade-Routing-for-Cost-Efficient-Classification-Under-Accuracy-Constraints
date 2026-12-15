@@ -1,10 +1,13 @@
-# AI cascade routing for cost-efficient classification under accuracy constraints
+# Confidence-gated offloading of foundation model inference under an accuracy floor
 
-Replication package for the paper of the same name, submitted to *Artificial
-Intelligence and Applications*.
+Code and results accompanying the manuscript *Confidence-Gated Offloading of
+Foundation Model Inference Under an Accuracy Floor* (Zia, Ikram, Elzaghmouri,
+Rasheed Mir, Alshalout, Hasrat, Naeem and Ghazal). The full archive, with the
+per-item predictions and label score matrices, is on Zenodo (see `CITATION.cff`).
 
-A small language model answers first; items it is unsure about escalate to a
-large one. The question is what that saves once you hold accuracy to a stated
+A small local model answers first; items it is unsure about are offloaded to a
+large remote model. In the code these offloads are called *escalations*; the
+manuscript calls them offloads, and the two words mean the same thing. The question is what that saves once you hold accuracy to a stated
 floor. Across four classification tasks and two sizes of small model, savings at
 a 95% retention floor run from **13.8% to 73.7%**, and they rise with the small
 model's own accuracy rather than with anything about the router.
@@ -34,8 +37,9 @@ between the two small models, and by 0.004 on CFPB. What changes is how much
 needs escalating, which falls by 26 to 39 points. The better cascade has less
 work to hand upward, not a cleverer rule for handing it.
 
-**Confidence is well-ordered and badly calibrated.** AUROC runs 0.712 to 0.847
-while expected calibration error runs 0.233 to 0.377. A router needs the
+**Confidence is well-ordered and badly calibrated.** AUROC runs 0.712 to 0.847,
+while the expected calibration error (column `ece` of `results/summary_full.csv`)
+is poor in absolute terms. A router needs the
 ordering, not the absolute level, because the threshold is fitted on data
 anyway.
 
@@ -48,8 +52,8 @@ any router could achieve and is reported rather than hidden.
 ## Quick start
 
 ```bash
-git clone https://github.com/USER/slm-cascade-routing
-cd slm-cascade-routing
+git clone https://github.com/MuhammadAhmadZia/AI-Cascade-Routing-for-Cost-Efficient-Classification-Under-Accuracy-Constraints
+cd AI-Cascade-Routing-for-Cost-Efficient-Classification-Under-Accuracy-Constraints
 pip install -r requirements.txt
 
 pytest -q                      # 14 tests, no GPU, a few seconds
@@ -139,6 +143,30 @@ the analysis turns on the ratio rather than either absolute cost.
 
 **These are proxy compute savings.** They are not measured latency, energy or
 money, and the paper does not claim otherwise.
+
+---
+
+## Network cost of an offload
+
+`src/network_cost.py` reproduces the network-cost analysis of the manuscript
+(Section 4.7, Table 5). Each offload is charged `nu` times the mean remote
+compute per item, on top of the compute proxy above:
+
+```
+S_nu   = 1 - (1 + k (rho + nu r)) / (1 + k (1 + nu))     against offloading every item
+S^R_nu = 1 - (1/k + rho + nu r) / (1 + nu)               against remote-only serving
+```
+
+`r` is the offload rate at the 95% floor and `rho` the share of remote compute
+that falls on offloaded items. Because offload sets are nested along the
+threshold sweep, the operating point does not depend on `nu`, so the analysis
+needs no model runs:
+
+```bash
+python src/network_cost.py results/summary_full.csv
+```
+
+Both savings tend to `1 - r`, the share of traffic kept local, as `nu` grows.
 
 ---
 
