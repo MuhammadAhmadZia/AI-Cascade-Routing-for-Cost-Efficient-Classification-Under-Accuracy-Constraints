@@ -1,11 +1,11 @@
-"""Method schematics (manuscript Figures 1 and 2), drawn with matplotlib.
+"""All four manuscript figures, drawn with matplotlib in one style.
 
 Run from the repository root:
-    python src/schematics.py [output_folder]
+    python src/paper_figures.py [output_folder]
 
-Writes figure1_concept.{pdf,png} and figure2_pipeline.{pdf,png}.
-Panels (c) and (d) of Figure 2 are illustrative shapes, not measured data;
-the measured curves are in Figures 3 and 4.
+Figures 1 and 2 are method schematics; panels (c) and (d) of Figure 2 are
+illustrative shapes, not measured data. Figures 3 and 4 are drawn from
+results/summary_full.csv (95% retention floor, frontier operating points).
 """
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
+import pandas as pd
 from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
 
 INK = "#1f2933"
@@ -157,8 +159,92 @@ def figure2(out: Path) -> plt.Figure:
     return fig
 
 
+DATASETS = [("cfpb", "CFPB"), ("banking77", "Banking77"), ("ledgar", "LEDGAR"), ("clinc150", "CLINC150")]
+SMALL = ("qwen3-1.7b", "qwen3-4b")
+
+
+def _open_axes(ax):
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.tick_params(labelsize=7, length=2, pad=1.5)
+
+
+def _pairs(ax, S, field, pct=True, label_vals=False, fmt="{:.1f}", dodge=0.0):
+    """One dataset per x slot: 1.7B open circle, 4B filled circle, joined."""
+    for i, (ds, _) in enumerate(DATASETS):
+        a = S[(S.dataset == ds) & (S.small == SMALL[0])][field].iloc[0]
+        b = S[(S.dataset == ds) & (S.small == SMALL[1])][field].iloc[0]
+        ax.plot([i - dodge, i + dodge], [a, b], color=GREY, lw=1.0, zorder=1)
+        ax.plot(i - dodge, a, "o", ms=4.5, mfc="white", mec=INK, mew=0.9, zorder=3)
+        ax.plot(i + dodge, b, "o", ms=4.5, mfc=INK, mec=INK, zorder=3)
+        if label_vals:
+            ax.text(i + dodge + 0.14, a, fmt.format(100 * a), fontsize=7, va="center", ha="left", color=GREY)
+            ax.text(i + dodge + 0.14, b, fmt.format(100 * b), fontsize=7, va="center", ha="left", color=INK)
+    ax.set_xticks(range(len(DATASETS)))
+    ax.set_xticklabels([d[1] for d in DATASETS], rotation=30, ha="right", rotation_mode="anchor")
+    ax.set_xlim(-0.4, len(DATASETS) - 0.35)
+    if pct:
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    _open_axes(ax)
+
+
+def figure3(out: Path, summary: Path) -> plt.Figure:
+    S = pd.read_csv(summary)
+    fig, axs = plt.subplots(1, 3, figsize=(6.4, 2.05), gridspec_kw={"wspace": 0.42, "width_ratios": [0.9, 0.9, 1.25]})
+    _pairs(axs[0], S, "auroc", pct=False, dodge=0.13)
+    axs[0].set_ylim(0.5, 1.0); axs[0].set_ylabel("error-detection AUROC", fontsize=7)
+    axs[0].set_title("(a) detection quality", loc="left", fontsize=8)
+    _pairs(axs[1], S, "esc_at_95")
+    axs[1].set_ylim(0, 1.0); axs[1].set_ylabel("offload rate", fontsize=7)
+    axs[1].set_title("(b) items offloaded", loc="left", fontsize=8)
+    _pairs(axs[2], S, "save_at_95", label_vals=True)
+    axs[2].set_ylim(0, 0.85); axs[2].set_ylabel("cost saving (%)", fontsize=7)
+    axs[2].set_title("(c) compute saved", loc="left", fontsize=8)
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=INK, ms=4.5, label="local Qwen3-1.7B"),
+                        Line2D([], [], marker="o", ls="", mfc=INK, mec=INK, ms=4.5, label="local Qwen3-4B")],
+               loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False, fontsize=7,
+               handletextpad=0.3, columnspacing=1.5)
+    fig.savefig(out / "figure3_retention.pdf"); fig.savefig(out / "figure3_retention.png")
+    return fig
+
+
+def figure4(out: Path, summary: Path) -> plt.Figure:
+    S = pd.read_csv(summary)
+    fig, ax = plt.subplots(figsize=(3.6, 2.6))
+    x, y = S.small_acc.values, S.save_at_95.values
+    b, a = np.polyfit(x, y, 1); r = np.corrcoef(x, y)[0, 1]
+    xs = np.linspace(0.25, 0.75, 50)
+    ax.plot(xs, a + b * xs, color=ACCENT, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    offsets = {"cfpb": (0.012, -0.045), "banking77": (-0.012, 0.035), "ledgar": (-0.012, 0.035),
+               "clinc150": (-0.012, 0.035)}
+    for ds, name in DATASETS:
+        sub = S[S.dataset == ds].set_index("small")
+        p0, p1 = sub.loc[SMALL[0]], sub.loc[SMALL[1]]
+        ax.plot([p0.small_acc, p1.small_acc], [p0.save_at_95, p1.save_at_95], color=GREY, lw=0.9, zorder=2)
+        ax.plot(p0.small_acc, p0.save_at_95, "o", ms=4.5, mfc="white", mec=INK, mew=0.9, zorder=3)
+        ax.plot(p1.small_acc, p1.save_at_95, "o", ms=4.5, mfc=INK, mec=INK, zorder=3)
+        dx, dy = offsets[ds]
+        ax.text(p1.small_acc + dx, p1.save_at_95 + dy, name, fontsize=7,
+                ha="left" if dx > 0 else "right", va="center")
+    ax.text(0.745, 0.06, f"Pearson $r$ = {r:.2f}, 8 pairs", fontsize=7, color=ACCENT, ha="right")
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=INK, ms=4.5, label="local Qwen3-1.7B"),
+                       Line2D([], [], marker="o", ls="", mfc=INK, mec=INK, ms=4.5, label="local Qwen3-4B")],
+              loc="upper left", frameon=False, fontsize=7, handletextpad=0.3, borderaxespad=0.2)
+    ax.set_xlim(0.25, 0.75); ax.set_ylim(0, 0.82)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_xlabel("local-model accuracy", fontsize=7)
+    ax.set_ylabel("cost saving at 95% retention", fontsize=7)
+    _open_axes(ax)
+    fig.savefig(out / "figure4_scaling.pdf"); fig.savefig(out / "figure4_scaling.png")
+    return fig
+
+
 if __name__ == "__main__":
     plt.rcParams.update(STYLE)
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results/figures")
     out.mkdir(parents=True, exist_ok=True)
     figure1(out); figure2(out)
+    summary = Path("results/summary_full.csv")
+    figure3(out, summary); figure4(out, summary)
