@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
 title: "Replication Package for Confidence-Gated Offloading of Foundation Model Inference Under an Accuracy Floor"
 type: software
+doi: "10.5281/zenodo.25248358"
 license: MIT
 repository-code: "https://github.com/MuhammadAhmadZia/AI-Cascade-Routing-for-Cost-Efficient-Classification-Under-Accuracy-Constraints"
 keywords:

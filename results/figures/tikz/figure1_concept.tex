@@ -1,0 +1,44 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[
+  >={Stealth[length=2.2mm]},
+  node distance=5mm and 6mm,
+  box/.style={draw, line width=0.5pt, minimum height=8mm, align=center, inner sep=3pt, fill=white},
+  dec/.style={draw, diamond, aspect=2.2, line width=0.5pt, inner sep=1pt, align=center, fill=white},
+  outbox/.style={draw, line width=0.5pt, rounded corners=1pt, minimum height=6mm, inner sep=3pt, align=center, fill=gray!8},
+  line/.style={->, line width=0.5pt},
+  tier/.style={draw, dashed, line width=0.4pt, inner sep=4pt}
+]
+% local tier
+\node[box] (x) {Input item $x$};
+\node[box, below=of x] (ms) {Local model $M_s$\\[1pt] label scores $p_s(y \mid x)$};
+\node[box, below=of ms] (s) {Confidence statistic $s(x)$};
+\node[dec, below=6mm of s] (g) {$s(x) < \tau^{\ast}$\,?};
+\node[outbox, below left=7mm and -2mm of g] (ys) {Return $\hat{y}_s$};
+
+% remote tier
+\node[box, right=20mm of g] (ml) {Remote model $M_\ell$\\[1pt] label scores $p_\ell(y \mid x)$};
+\node[outbox, below=7mm of ml] (yl) {Return $\hat{y}_\ell$};
+
+\draw[line] (x) -- (ms);
+\draw[line] (ms) -- (s);
+\draw[line] (s) -- (g);
+\draw[line] (g.west) -| node[pos=0.25, above] {no} (ys.north);
+\draw[line, dashed] (g.east) -- node[above, pos=0.62] {yes} node[below, pos=0.62] {offload} (ml.west);
+\draw[line] (ml) -- (yl);
+
+% tier frames
+\node[tier, fit=(x)(ms)(s)(g)(ys), label={[anchor=south west, inner sep=1pt]north west:Local tier (device)}] (lt) {};
+\node[tier, fit=(ml)(yl), label={[anchor=south west, inner sep=1pt]north west:Remote tier (server)}] (rt) {};
+
+% offline threshold selection
+\node[box, align=left, text width=36mm, anchor=south west] (tau) at ($(rt.north west)+(0,9mm)$)
+  {Threshold $\tau^{\ast}$ fitted offline:\\ fewest offloads such that\\ $A(\tau) \geq t\, a_\ell$ (Algorithm~1)};
+\draw[->, line width=0.4pt, dotted] (tau.south west) -- (g.north east);
+\end{tikzpicture}
+\end{document}
