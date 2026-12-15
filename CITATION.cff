@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Replication Package for Confidence-Gated Offloading of Foundation Model Inference Under an Accuracy Floor"
+type: software
+license: MIT
+repository-code: "https://github.com/MuhammadAhmadZia/AI-Cascade-Routing-for-Cost-Efficient-Classification-Under-Accuracy-Constraints"
+keywords:
+  - artificial intelligence
+  - foundation models
+  - edge-cloud inference
+  - computation offloading
+  - selective prediction
+  - language model cascades
+authors:
+  - family-names: Zia
+    given-names: Muhammad Ahmad
+    affiliation: "Department of Computer Science & IT, The University of Lahore, Lahore 54600, Pakistan"
+    orcid: "https://orcid.org/0000-0002-3208-6246"
+  - family-names: Ikram
+    given-names: Atif
+    affiliation: "Department of Computer Science & IT, The University of Lahore, Lahore 54600, Pakistan; Faculty of Computer Science and Mathematics, Universiti Malaysia Terengganu, Kuala Terengganu 21030, Malaysia"
+    orcid: "https://orcid.org/0000-0003-0784-0558"
+  - family-names: Elzaghmouri
+    given-names: Bassam
+    affiliation: "Department of Data Science and Artificial Intelligence, Al-Ahliyya Amman University, Amman 19328, Jordan"
+    orcid: "https://orcid.org/0000-0002-0844-9043"
+  - family-names: Rasheed Mir
+    given-names: Shamaila
+    affiliation: "Department of Information and Computer Science, College of Computer Science and Engineering, University of Hail, Hail 81481, Saudi Arabia"
+  - family-names: Alshalout
+    given-names: Moad Imad
+    affiliation: "Department of Computer Science, Zarqa University, Zarqa 13132, Jordan"
+  - family-names: Hasrat
+    given-names: Imran Riaz
+    affiliation: "Department of Computer Science & IT, The University of Lahore, Lahore 54600, Pakistan"
+  - family-names: Naeem
+    given-names: Muhammad
+    affiliation: "Department of Computer Science and Engineering, Mälardalen University, Västerås 721 23, Sweden"
+  - family-names: Ghazal
+    given-names: Taher M.
+    affiliation: "Department of Networks and Cybersecurity, Hourani Center for Applied Scientific Research, Al-Ahliyya Amman University, Amman 19328, Jordan; Faculty of Computing and IT, Sohar University, Sohar 311, Oman; Center for Cyber Security, Faculty of Information Science and Technology, Universiti Kebangsaan Malaysia, Bangi, Selangor 43600, Malaysia"

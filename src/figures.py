@@ -55,7 +55,7 @@ def _arrow(ax, p1, p2, colour=SLATE, lw=1.1, rad=0.0, z=3, ms=7):
 
 # --------------------------------------------------------------------------
 def figure1_concept() -> None:
-    """Confidence routed cascade under a retention floor."""
+    """Confidence-gated two-tier inference under a retention floor."""
     fig = plt.figure(figsize=(3.05, 3.25), dpi=400)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 
@@ -69,7 +69,7 @@ def figure1_concept() -> None:
     _arrow(ax, (0.5, 0.853), (0.5, 0.80), INK, 1.2)
 
     _rbox(ax, 0.10, 0.625, 0.80, 0.168, NAVY, NAVY)
-    ax.text(0.5, 0.757, "Small model scores every label", ha="center", va="center",
+    ax.text(0.5, 0.757, "Local model scores every label", ha="center", va="center",
             fontsize=7.3, color="white", fontweight="bold")
     bars = [0.30, 0.52, 0.95, 0.44, 0.26, 0.18, 0.12]
     for i, b in enumerate(bars):
@@ -99,14 +99,14 @@ def figure1_concept() -> None:
     _arrow(ax, (0.67, 0.452), (0.765, 0.372), TEAL, 1.2, rad=-0.12)
 
     _rbox(ax, 0.055, 0.237, 0.365, 0.133, "#fdeae3", CORAL, 1.0)
-    ax.text(0.2375, 0.337, "Escalate", ha="center", va="center", fontsize=7.2,
+    ax.text(0.2375, 0.337, "Offload", ha="center", va="center", fontsize=7.2,
             color=CORAL, fontweight="bold")
-    ax.text(0.2375, 0.283, "large model\nanswers", ha="center", va="center",
+    ax.text(0.2375, 0.283, "remote model\nanswers", ha="center", va="center",
             fontsize=6.4, color=INK, linespacing=1.3)
     _rbox(ax, 0.580, 0.237, 0.365, 0.133, "#e4f4f1", TEAL, 1.0)
     ax.text(0.7625, 0.337, "Keep", ha="center", va="center", fontsize=7.2,
             color="#1d7268", fontweight="bold")
-    ax.text(0.7625, 0.283, "small model\nanswer stands", ha="center", va="center",
+    ax.text(0.7625, 0.283, "local answer\nstands", ha="center", va="center",
             fontsize=6.4, color=INK, linespacing=1.3)
     _arrow(ax, (0.2375, 0.234), (0.37, 0.178), CORAL, 1.1, rad=-0.10)
     _arrow(ax, (0.7625, 0.234), (0.63, 0.178), TEAL, 1.1, rad=0.10)
@@ -114,7 +114,7 @@ def figure1_concept() -> None:
     _rbox(ax, 0.075, 0.040, 0.85, 0.133, INK, INK)
     ax.text(0.5, 0.139, "Retention floor fixes the operating point", ha="center",
             va="center", fontsize=7.2, color="white", fontweight="bold")
-    ax.text(0.5, 0.080, "keep 95% of large-model accuracy,\n"
+    ax.text(0.5, 0.080, "keep 95% of remote-model accuracy,\n"
             "then spend as little as the data allows", ha="center", va="center",
             fontsize=6.3, color="#b9c6d6", linespacing=1.35)
     _save(fig, "figure1_concept")
@@ -122,7 +122,7 @@ def figure1_concept() -> None:
 
 # --------------------------------------------------------------------------
 def figure2_pipeline() -> None:
-    """Scoring and routing pipeline applied to every item."""
+    """Scoring and gating pipeline applied to every item."""
     fig = plt.figure(figsize=(3.05, 4.35), dpi=400)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 
@@ -164,7 +164,7 @@ def figure2_pipeline() -> None:
 
     _rbox(ax, 0.03, 0.330, 0.94, 0.250, "#fdf6e3", "#ecd9a6", 0.9)
     ax.text(0.065, 0.555, "C", fontsize=8.2, color=NAVY, fontweight="bold", va="center")
-    ax.text(0.125, 0.555, "Distribution and free signals", fontsize=7.4, color=INK,
+    ax.text(0.125, 0.555, "Distribution and free statistics", fontsize=7.4, color=INK,
             fontweight="bold", va="center")
     vals = [0.95, 0.60, 0.33, 0.26, 0.21, 0.16, 0.13, 0.10, 0.07, 0.05]
     for i, v in enumerate(vals):
@@ -210,22 +210,27 @@ def figure2_pipeline() -> None:
     for s in axi.spines.values():
         s.set_linewidth(0.7)
     ax.text(0.585, 0.228, "retention floor", fontsize=5.9, color=CORAL, fontweight="bold")
-    ax.text(0.585, 0.200, "routed frontier", fontsize=5.9, color="#1d7268", fontweight="bold")
-    ax.text(0.585, 0.172, "random escalation", fontsize=5.9, color=SLATE)
-    ax.text(0.585, 0.132, "cheapest run that\nclears the floor", fontsize=5.8,
+    ax.text(0.585, 0.200, "gated frontier", fontsize=5.9, color="#1d7268", fontweight="bold")
+    ax.text(0.585, 0.172, "random offloading", fontsize=5.9, color=SLATE)
+    ax.text(0.585, 0.140, "cheapest run that\nclears the floor", fontsize=5.8,
             color=INK, linespacing=1.35, va="top")
-    ax.text(0.585, 0.082, "threshold fitted\nout of fold", fontsize=5.7,
+    ax.text(0.585, 0.073, "threshold fitted\nout of fold", fontsize=5.7,
             color="#1d7268", style="italic", linespacing=1.3, va="top")
     _save(fig, "figure2_pipeline")
 
 
 # --------------------------------------------------------------------------
+def _local_label(tag: str) -> str:
+    """qwen3-1.7b -> local Qwen3-1.7B, for legends."""
+    return "local " + tag.replace("qwen3", "Qwen3").upper().replace("QWEN3", "Qwen3")
+
+
 def _summary() -> pd.DataFrame:
     return pd.read_csv(RESULTS / "summary_full.csv")
 
 
 def figure3_retention() -> None:
-    """Escalation rate and cost saving at the 95% retention floor."""
+    """Offload rate and cost saving at the 95% retention floor."""
     S = _summary()
     fig, axes = plt.subplots(2, 1, figsize=(3.05, 3.45), dpi=400, sharex=True)
     fig.subplots_adjust(left=0.145, right=0.985, top=0.935, bottom=0.115, hspace=0.22)
@@ -237,10 +242,10 @@ def figure3_retention() -> None:
 
     ax = axes[0]
     ax.bar(idx - w / 2, [col(d, smalls[0], "esc_at_95") for d in DATASET_ORDER], w,
-           color="white", edgecolor=NAVY, lw=1.1, label=smalls[0])
+           color="white", edgecolor=NAVY, lw=1.1, label=_local_label(smalls[0]))
     ax.bar(idx + w / 2, [col(d, smalls[1], "esc_at_95") for d in DATASET_ORDER], w,
-           color=NAVY, edgecolor=NAVY, lw=1.1, label=smalls[1])
-    ax.set_ylabel("escalation rate", fontsize=7.0, labelpad=2)
+           color=NAVY, edgecolor=NAVY, lw=1.1, label=_local_label(smalls[1]))
+    ax.set_ylabel("offload rate", fontsize=7.0, labelpad=2)
     ax.set_ylim(0, 1.0); ax.set_yticks([0, .25, .5, .75, 1.0])
     ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.legend(fontsize=6.0, frameon=False, ncol=2, loc="upper center",
@@ -266,7 +271,7 @@ def figure3_retention() -> None:
 
 
 def figure4_scaling() -> None:
-    """Cost saving at the 95% retention floor against small-model accuracy."""
+    """Cost saving at the 95% retention floor against local-model accuracy."""
     S = _summary()
     fig, ax = plt.subplots(figsize=(3.05, 2.55), dpi=400)
     fig.subplots_adjust(left=0.155, right=0.985, top=0.965, bottom=0.145)
@@ -296,8 +301,8 @@ def figure4_scaling() -> None:
                     textcoords="offset points",
                     ha="right" if ds == "clinc150" else "left")
 
-    ax.text(0.755, 0.055, f"r = {r:.2f}", fontsize=7.0, color=SLATE, ha="right")
-    ax.set_xlabel("small-model accuracy", fontsize=7.2, labelpad=2)
+    ax.text(0.755, 0.055, f"Pearson r = {r:.2f}", fontsize=7.0, color=SLATE, ha="right")
+    ax.set_xlabel("local-model accuracy", fontsize=7.2, labelpad=2)
     ax.set_ylabel("cost saving at 95% retention", fontsize=7.2, labelpad=2)
     ax.set_xlim(0.23, 0.77); ax.set_ylim(0.0, 0.80)
     ax.set_yticks(np.arange(0, 0.81, 0.2))
@@ -308,9 +313,9 @@ def figure4_scaling() -> None:
         ax.spines[s].set_visible(False)
     ax.legend(handles=[
         Line2D([], [], marker="o", ls="", mfc="white", mec=SLATE, mew=1.2, ms=4.6,
-               label=smalls[0]),
+               label=_local_label(smalls[0])),
         Line2D([], [], marker="s", ls="", mfc=SLATE, mec=SLATE, ms=4.6,
-               label=smalls[1])],
+               label=_local_label(smalls[1]))],
         fontsize=6.0, frameon=False, loc="upper left", handletextpad=0.4,
         borderpad=0.1, labelspacing=0.3)
     _save(fig, "figure4_scaling")
