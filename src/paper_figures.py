@@ -163,13 +163,13 @@ DATASETS = [("cfpb", "CFPB"), ("banking77", "Banking77"), ("ledgar", "LEDGAR"), 
 SMALL = ("qwen3-1.7b", "qwen3-4b")
 
 
-def _open_axes(ax):
+def _open_axes(ax, labelsize=7):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.tick_params(labelsize=7, length=2, pad=1.5)
+    ax.tick_params(labelsize=labelsize, length=2, pad=1.5)
 
 
-def _pairs(ax, S, field, pct=True, label_vals=False, fmt="{:.1f}", dodge=0.0):
+def _pairs(ax, S, field, pct=True, label_vals=False, fmt="{:.1f}", dodge=0.0, fs=7):
     """One dataset per x slot: 1.7B open circle, 4B filled circle, joined."""
     for i, (ds, _) in enumerate(DATASETS):
         a = S[(S.dataset == ds) & (S.small == SMALL[0])][field].iloc[0]
@@ -178,32 +178,34 @@ def _pairs(ax, S, field, pct=True, label_vals=False, fmt="{:.1f}", dodge=0.0):
         ax.plot(i - dodge, a, "o", ms=4.5, mfc="white", mec=INK, mew=0.9, zorder=3)
         ax.plot(i + dodge, b, "o", ms=4.5, mfc=INK, mec=INK, zorder=3)
         if label_vals:
-            ax.text(i + dodge + 0.14, a, fmt.format(100 * a), fontsize=7, va="center", ha="left", color=GREY)
-            ax.text(i + dodge + 0.14, b, fmt.format(100 * b), fontsize=7, va="center", ha="left", color=INK)
+            ax.text(i + dodge + 0.14, a, fmt.format(100 * a), fontsize=fs, va="center", ha="left", color=GREY)
+            ax.text(i + dodge + 0.14, b, fmt.format(100 * b), fontsize=fs, va="center", ha="left", color=INK)
     ax.set_xticks(range(len(DATASETS)))
     ax.set_xticklabels([d[1] for d in DATASETS], rotation=30, ha="right", rotation_mode="anchor")
     ax.set_xlim(-0.4, len(DATASETS) - 0.35)
     if pct:
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
-    _open_axes(ax)
+    _open_axes(ax, labelsize=fs + 0.5)
 
 
 def figure3(out: Path, summary: Path) -> plt.Figure:
+    # drawn at the full page width it is printed at (about 6.9 in), so the type is printed at its own size
     S = pd.read_csv(summary)
-    fig, axs = plt.subplots(1, 3, figsize=(6.4, 2.05), gridspec_kw={"wspace": 0.42, "width_ratios": [0.9, 0.9, 1.25]})
-    _pairs(axs[0], S, "auroc", pct=False, dodge=0.13)
-    axs[0].set_ylim(0.5, 1.0); axs[0].set_ylabel("error-detection AUROC", fontsize=7)
-    axs[0].set_title("(a) detection quality", loc="left", fontsize=8)
-    _pairs(axs[1], S, "esc_at_95")
-    axs[1].set_ylim(0, 1.0); axs[1].set_ylabel("offload rate", fontsize=7)
-    axs[1].set_title("(b) items offloaded", loc="left", fontsize=8)
-    _pairs(axs[2], S, "save_at_95", label_vals=True)
-    axs[2].set_ylim(0, 0.85); axs[2].set_ylabel("cost saving (%)", fontsize=7)
-    axs[2].set_title("(c) compute saved", loc="left", fontsize=8)
+    fig, axs = plt.subplots(1, 3, figsize=(6.9, 2.3), gridspec_kw={"wspace": 0.42, "width_ratios": [0.9, 0.9, 1.25]})
+    fl, ft = 8, 8.5
+    _pairs(axs[0], S, "auroc", pct=False, dodge=0.13, fs=7.5)
+    axs[0].set_ylim(0.5, 1.0); axs[0].set_ylabel("error-detection AUROC", fontsize=fl)
+    axs[0].set_title("(a) detection quality", loc="left", fontsize=ft)
+    _pairs(axs[1], S, "esc_at_95", fs=7.5)
+    axs[1].set_ylim(0, 1.0); axs[1].set_ylabel("offload rate", fontsize=fl)
+    axs[1].set_title("(b) items offloaded", loc="left", fontsize=ft)
+    _pairs(axs[2], S, "save_at_95", label_vals=True, fs=7.5)
+    axs[2].set_ylim(0, 0.85); axs[2].set_ylabel("estimated compute saving (%)", fontsize=fl)
+    axs[2].set_title("(c) estimated compute saved", loc="left", fontsize=ft)
     from matplotlib.lines import Line2D
-    fig.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=INK, ms=4.5, label="local Qwen3-1.7B"),
-                        Line2D([], [], marker="o", ls="", mfc=INK, mec=INK, ms=4.5, label="local Qwen3-4B")],
-               loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False, fontsize=7,
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=INK, ms=5, label="local Qwen3-1.7B"),
+                        Line2D([], [], marker="o", ls="", mfc=INK, mec=INK, ms=5, label="local Qwen3-4B")],
+               loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False, fontsize=fl,
                handletextpad=0.3, columnspacing=1.5)
     fig.savefig(out / "figure3_retention.pdf"); fig.savefig(out / "figure3_retention.png")
     return fig
@@ -235,7 +237,7 @@ def figure4(out: Path, summary: Path) -> plt.Figure:
     ax.set_xlim(0.25, 0.75); ax.set_ylim(0, 0.82)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
     ax.set_xlabel("local-model accuracy", fontsize=7)
-    ax.set_ylabel("cost saving at 95% retention", fontsize=7)
+    ax.set_ylabel("estimated saving at 95% retention", fontsize=7)
     _open_axes(ax)
     fig.savefig(out / "figure4_scaling.pdf"); fig.savefig(out / "figure4_scaling.png")
     return fig
